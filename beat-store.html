@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YANKEE BEATS — Beat Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg-deep:#15111a;
+    --bg-panel:#1f1922;
+    --bg-panel-hi:#2a212c;
+    --gold:#c89b3c;
+    --burnt:#e4572e;
+    --cream:#f1e9dc;
+    --muted:#a79a8c;
+    --line:#3a2f3c;
+    --radius:10px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg-deep);
+    color:var(--cream);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--gold); color:var(--bg-deep);}
+  a{color:inherit;}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 24px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:40;
+    background:rgba(21,17,26,0.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; height:68px;}
+  .brand{
+    font-family:'Anton', sans-serif;
+    letter-spacing:1px;
+    font-size:1.3rem;
+    display:flex; align-items:center; gap:8px;
+  }
+  .brand .dot{width:8px; height:8px; border-radius:50%; background:var(--burnt); box-shadow:0 0 10px var(--burnt);}
+  .nav-links{display:flex; gap:28px; font-size:0.9rem; color:var(--muted); font-weight:500;}
+  .nav-links a:hover{color:var(--gold);}
+  .cart-btn{
+    background:var(--gold); color:var(--bg-deep); border:none;
+    font-family:'Space Mono', monospace; font-weight:700; font-size:0.85rem;
+    padding:10px 16px; border-radius:6px; cursor:pointer;
+    display:flex; align-items:center; gap:8px;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .cart-btn:hover{transform:translateY(-1px); box-shadow:0 4px 14px rgba(200,155,60,0.35);}
+  .cart-count{background:var(--bg-deep); color:var(--gold); border-radius:50%; width:20px; height:20px; display:flex; align-items:center; justify-content:center; font-size:0.7rem;}
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    position:relative;
+    padding:90px 0 70px;
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+  }
+  header.hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(228,87,46,0.14), transparent 45%),
+      radial-gradient(circle at 85% 60%, rgba(200,155,60,0.12), transparent 50%);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:0.75rem;
+    color:var(--gold);
+    letter-spacing:3px;
+    text-transform:uppercase;
+    margin-bottom:18px;
+  }
+  h1.headline{
+    font-family:'Anton', sans-serif;
+    font-size:clamp(2.6rem, 7vw, 5.2rem);
+    line-height:0.96;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    max-width:800px;
+  }
+  h1.headline .accent{color:var(--burnt);}
+  .hero-sub{
+    margin-top:20px; max-width:520px;
+    color:var(--muted); font-size:1.05rem; line-height:1.6;
+  }
+  .hero-cta{display:flex; gap:14px; margin-top:34px; flex-wrap:wrap;}
+  .btn-primary, .btn-ghost{
+    font-family:'Space Mono', monospace; font-weight:700; font-size:0.85rem;
+    padding:14px 26px; border-radius:6px; cursor:pointer; border:none;
+    text-transform:uppercase; letter-spacing:1px;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn-primary{background:var(--burnt); color:var(--cream);}
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(228,87,46,0.3);}
+  .btn-ghost{background:transparent; color:var(--cream); border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--gold); color:var(--gold);}
+
+  /* live waveform signature */
+  .live-strip{
+    margin-top:56px;
+    display:flex; align-items:flex-end; gap:3px; height:60px;
+    max-width:640px;
+  }
+  .live-strip span{
+    display:block; width:4px; background:linear-gradient(180deg, var(--gold), var(--burnt));
+    border-radius:2px;
+    animation:bounce 1.2s ease-in-out infinite;
+    opacity:0.85;
+  }
+  @keyframes bounce{
+    0%,100%{transform:scaleY(0.25);}
+    50%{transform:scaleY(1);}
+  }
+  .live-label{
+    font-family:'Space Mono', monospace; font-size:0.7rem; color:var(--muted);
+    margin-top:10px; letter-spacing:1px;
+  }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .section{padding:70px 0;}
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:32px; flex-wrap:wrap; gap:10px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:18px;
+  }
+  .section-title{
+    font-family:'Anton', sans-serif; font-size:1.9rem; letter-spacing:0.5px;
+    text-transform:uppercase;
+  }
+  .section-note{font-family:'Space Mono', monospace; font-size:0.78rem; color:var(--muted);}
+
+  /* ---------- BEAT LIST (session view) ---------- */
+  .session{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .session-header-row{
+    display:grid;
+    grid-template-columns:44px 2fr 90px 70px 70px 100px 130px;
+    gap:14px;
+    padding:12px 18px;
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:1px;
+    border-bottom:1px solid var(--line);
+  }
+  .track{
+    display:grid;
+    grid-template-columns:44px 2fr 90px 70px 70px 100px 130px;
+    gap:14px;
+    align-items:center;
+    padding:14px 18px;
+    border-bottom:1px solid var(--line);
+    transition:background .15s ease;
+  }
+  .track:last-child{border-bottom:none;}
+  .track:hover{background:var(--bg-panel-hi);}
+  .play-btn{
+    width:36px; height:36px; border-radius:50%;
+    background:var(--bg-deep); border:1px solid var(--line);
+    color:var(--gold); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.8rem;
+    transition:all .15s ease;
+  }
+  .play-btn:hover{border-color:var(--gold);}
+  .play-btn.playing{background:var(--gold); color:var(--bg-deep); border-color:var(--gold);}
+  .track-name{font-weight:600; font-size:0.98rem;}
+  .track-tags{font-size:0.78rem; color:var(--muted); margin-top:2px;}
+  .track-meta{font-family:'Space Mono', monospace; font-size:0.85rem; color:var(--cream);}
+  .track-meta.muted{color:var(--muted);}
+  .mini-wave{display:flex; align-items:center; gap:2px; height:22px;}
+  .mini-wave span{width:2px; background:var(--line); border-radius:1px; height:6px;}
+  .track.is-playing .mini-wave span{background:var(--burnt); animation:barpulse 0.9s ease-in-out infinite;}
+  .track.is-playing .mini-wave span:nth-child(2n){animation-delay:0.15s;}
+  .track.is-playing .mini-wave span:nth-child(3n){animation-delay:0.3s;}
+  @keyframes barpulse{
+    0%,100%{height:5px;} 50%{height:20px;}
+  }
+  .price-tag{font-family:'Space Mono', monospace; font-weight:700; color:var(--gold);}
+  .add-btn{
+    font-family:'Space Mono', monospace; font-size:0.72rem; font-weight:700;
+    background:transparent; border:1px solid var(--gold); color:var(--gold);
+    padding:8px 12px; border-radius:5px; cursor:pointer; text-transform:uppercase;
+    transition:all .15s ease; white-space:nowrap;
+  }
+  .add-btn:hover{background:var(--gold); color:var(--bg-deep);}
+  .add-btn.added{background:var(--burnt); border-color:var(--burnt); color:var(--cream);}
+
+  @media (max-width:760px){
+    .session-header-row{display:none;}
+    .track{
+      grid-template-columns:40px 1fr;
+      grid-template-areas:
+        "play name"
+        "play meta"
+        "play action";
+      row-gap:6px;
+    }
+    .play-btn{grid-area:play;}
+    .track-name{grid-area:name;}
+    .track-tags{display:none;}
+    .track-meta:nth-of-type(1){grid-area:meta;}
+    .mini-wave, .track-meta.muted{display:none;}
+    .add-btn{grid-area:action; width:fit-content;}
+  }
+
+  /* ---------- LICENSES ---------- */
+  .licenses{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  @media (max-width:820px){.licenses{grid-template-columns:1fr;}}
+  .license-card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:26px; position:relative;
+  }
+  .license-card.featured{border-color:var(--gold); box-shadow:0 0 0 1px var(--gold) inset;}
+  .license-card.featured::before{
+    content:"MOST CHOSEN";
+    position:absolute; top:-11px; left:24px;
+    background:var(--gold); color:var(--bg-deep);
+    font-family:'Space Mono', monospace; font-size:0.65rem; font-weight:700;
+    padding:3px 10px; border-radius:4px; letter-spacing:1px;
+  }
+  .license-name{font-family:'Anton', sans-serif; font-size:1.2rem; text-transform:uppercase; letter-spacing:0.5px;}
+  .license-price{font-family:'Space Mono', monospace; font-size:1.6rem; color:var(--gold); margin:10px 0 16px;}
+  .license-list{list-style:none; font-size:0.88rem; color:var(--muted); line-height:2;}
+  .license-list li::before{content:"— "; color:var(--burnt);}
+
+  /* ---------- HOW IT WORKS ---------- */
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:24px;}
+  @media (max-width:820px){.steps{grid-template-columns:1fr;}}
+  .step{padding:22px 0; border-top:1px solid var(--line);}
+  .step-num{font-family:'Space Mono', monospace; color:var(--burnt); font-size:0.85rem;}
+  .step-title{font-family:'Anton', sans-serif; text-transform:uppercase; font-size:1.15rem; margin:8px 0 8px;}
+  .step-body{color:var(--muted); font-size:0.9rem; line-height:1.6;}
+
+  /* ---------- FOOTER ---------- */
+  footer{border-top:1px solid var(--line); padding:40px 0; margin-top:20px;}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px; align-items:center;}
+  footer .foot-note{color:var(--muted); font-size:0.82rem;}
+  footer .foot-links{display:flex; gap:20px; font-size:0.82rem;}
+  footer .foot-links a:hover{color:var(--gold);}
+
+  /* ---------- CART DRAWER ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(10,8,12,0.6);
+    opacity:0; pointer-events:none; transition:opacity .2s ease; z-index:50;
+  }
+  .overlay.open{opacity:1; pointer-events:auto;}
+  .drawer{
+    position:fixed; top:0; right:0; height:100%; width:min(420px, 92vw);
+    background:var(--bg-panel); border-left:1px solid var(--line);
+    transform:translateX(100%); transition:transform .25s ease;
+    z-index:60; display:flex; flex-direction:column;
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{padding:20px 22px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;}
+  .drawer-title{font-family:'Anton', sans-serif; text-transform:uppercase; font-size:1.2rem;}
+  .close-btn{background:none; border:none; color:var(--muted); font-size:1.4rem; cursor:pointer; line-height:1;}
+  .close-btn:hover{color:var(--cream);}
+  .drawer-body{flex:1; overflow-y:auto; padding:18px 22px;}
+  .cart-item{display:flex; justify-content:space-between; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); font-size:0.88rem;}
+  .cart-item-name{font-weight:600;}
+  .cart-item-lic{color:var(--muted); font-size:0.78rem; font-family:'Space Mono', monospace;}
+  .cart-item-price{font-family:'Space Mono', monospace; color:var(--gold); white-space:nowrap;}
+  .remove-item{background:none; border:none; color:var(--muted); cursor:pointer; font-size:0.75rem; text-decoration:underline; margin-top:4px;}
+  .empty-cart{color:var(--muted); font-size:0.9rem; text-align:center; padding:40px 10px;}
+  .drawer-foot{padding:18px 22px; border-top:1px solid var(--line);}
+  .cart-total{display:flex; justify-content:space-between; font-family:'Space Mono', monospace; font-weight:700; margin-bottom:14px; font-size:1.05rem;}
+  .checkout-btn{
+    width:100%; background:var(--burnt); color:var(--cream); border:none;
+    font-family:'Space Mono', monospace; font-weight:700; padding:14px; border-radius:6px;
+    cursor:pointer; text-transform:uppercase; letter-spacing:1px; font-size:0.85rem;
+  }
+  .checkout-btn:hover{filter:brightness(1.08);}
+  .checkout-btn:disabled{opacity:0.4; cursor:not-allowed;}
+
+  /* ---------- CHECKOUT MODAL ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(10,8,12,0.72);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity .2s ease; z-index:70; padding:20px;
+  }
+  .modal-overlay.open{opacity:1; pointer-events:auto;}
+  .modal{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
+    width:100%; max-width:440px; padding:28px; max-height:90vh; overflow-y:auto;
+  }
+  .modal h3{font-family:'Anton', sans-serif; text-transform:uppercase; font-size:1.3rem; margin-bottom:6px;}
+  .modal p.sub{color:var(--muted); font-size:0.85rem; margin-bottom:20px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-family:'Space Mono', monospace; font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;}
+  .field input, .field select{
+    width:100%; background:var(--bg-deep); border:1px solid var(--line); color:var(--cream);
+    padding:11px 12px; border-radius:6px; font-family:'Work Sans', sans-serif; font-size:0.92rem;
+  }
+  .field input:focus, .field select:focus{outline:2px solid var(--gold); outline-offset:1px; border-color:var(--gold);}
+  .modal-total{font-family:'Space Mono', monospace; font-weight:700; margin:16px 0; font-size:1rem;}
+  .send-btn{
+    width:100%; background:var(--gold); color:var(--bg-deep); border:none;
+    font-family:'Space Mono', monospace; font-weight:700; padding:14px; border-radius:6px;
+    cursor:pointer; text-transform:uppercase; letter-spacing:1px; font-size:0.85rem;
+  }
+  .send-btn:hover{filter:brightness(1.05);}
+  .modal-note{font-size:0.76rem; color:var(--muted); margin-top:12px; line-height:1.5;}
+
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible{
+    outline:2px solid var(--gold); outline-offset:2px;
+  }
+
+  /* ---------- ADMIN ---------- */
+  .admin-screen{
+    position:fixed; inset:0; z-index:100;
+    background:var(--bg-deep);
+    display:none; flex-direction:column;
+    overflow-y:auto;
+  }
+  .admin-screen.open{display:flex;}
+
+  /* login */
+  .admin-login{
+    flex:1; display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .admin-login-box{
+    background:var(--bg-panel); border:1px solid var(--line);
+    border-radius:var(--radius); padding:36px 32px; width:100%; max-width:360px;
+    text-align:center;
+  }
+  .admin-login-box .lock{font-size:2.2rem; margin-bottom:14px;}
+  .admin-login-box h2{font-family:'Anton',sans-serif; text-transform:uppercase; font-size:1.4rem; margin-bottom:6px;}
+  .admin-login-box p{color:var(--muted); font-size:0.85rem; margin-bottom:22px;}
+  .admin-pw-input{
+    width:100%; background:var(--bg-deep); border:1px solid var(--line);
+    color:var(--cream); padding:12px 14px; border-radius:6px;
+    font-family:'Work Sans',sans-serif; font-size:1rem;
+    text-align:center; letter-spacing:3px; margin-bottom:12px;
+  }
+  .admin-pw-input:focus{outline:2px solid var(--gold); border-color:var(--gold);}
+  .admin-login-btn{
+    width:100%; background:var(--gold); color:var(--bg-deep);
+    border:none; font-family:'Space Mono',monospace; font-weight:700;
+    padding:13px; border-radius:6px; cursor:pointer; font-size:0.85rem;
+    text-transform:uppercase; letter-spacing:1px;
+  }
+  .admin-login-btn:hover{filter:brightness(1.08);}
+  .admin-err{color:var(--burnt); font-size:0.8rem; margin-top:10px; min-height:18px;}
+
+  /* dashboard */
+  .admin-dash{display:none; flex-direction:column; min-height:100vh;}
+  .admin-dash.show{display:flex;}
+  .admin-nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 28px; height:64px;
+    border-bottom:1px solid var(--line);
+    background:var(--bg-panel);
+    position:sticky; top:0; z-index:10;
+  }
+  .admin-nav-title{font-family:'Anton',sans-serif; text-transform:uppercase; font-size:1.1rem; display:flex; align-items:center; gap:10px;}
+  .admin-badge{background:var(--burnt); color:#fff; font-size:0.65rem; font-family:'Space Mono',monospace; padding:3px 8px; border-radius:4px; letter-spacing:1px;}
+  .admin-logout{background:transparent; border:1px solid var(--line); color:var(--muted); font-family:'Space Mono',monospace; font-size:0.75rem; padding:8px 14px; border-radius:5px; cursor:pointer;}
+  .admin-logout:hover{color:var(--burnt); border-color:var(--burnt);}
+
+  .admin-body{padding:28px; flex:1;}
+  .admin-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px;}
+  @media(max-width:720px){.admin-stats{grid-template-columns:repeat(2,1fr);}}
+  .stat-card{background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px 18px;}
+  .stat-label{font-family:'Space Mono',monospace; font-size:0.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;}
+  .stat-value{font-family:'Anton',sans-serif; font-size:1.6rem; line-height:1;}
+  .stat-value.gold{color:var(--gold);}
+  .stat-value.burnt{color:var(--burnt);}
+  .stat-sub{font-size:0.75rem; color:var(--muted); margin-top:6px;}
+
+  .admin-section-title{font-family:'Anton',sans-serif; text-transform:uppercase; font-size:1.1rem; margin-bottom:16px; color:var(--cream);}
+  .chart-box{background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius); padding:24px; margin-bottom:28px;}
+  .chart-box canvas{max-height:260px;}
+
+  .orders-table-wrap{background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;}
+  table.orders{width:100%; border-collapse:collapse; font-size:0.86rem;}
+  table.orders th{
+    font-family:'Space Mono',monospace; font-size:0.68rem; color:var(--muted);
+    text-transform:uppercase; letter-spacing:1px;
+    padding:12px 16px; border-bottom:1px solid var(--line); text-align:left;
+  }
+  table.orders td{padding:13px 16px; border-bottom:1px solid var(--line); vertical-align:top;}
+  table.orders tr:last-child td{border-bottom:none;}
+  table.orders tr:hover td{background:var(--bg-panel-hi);}
+  .order-beats{color:var(--muted); font-size:0.78rem; margin-top:3px;}
+  .order-total{font-family:'Space Mono',monospace; color:var(--gold); font-weight:700;}
+  .status-badge{
+    display:inline-block; font-family:'Space Mono',monospace; font-size:0.65rem;
+    padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px; cursor:pointer; border:none;
+  }
+  .status-badge.pending{background:rgba(228,87,46,0.15); color:var(--burnt); border:1px solid var(--burnt);}
+  .status-badge.delivered{background:rgba(37,211,102,0.12); color:#25d366; border:1px solid #25d366;}
+  .no-orders{text-align:center; padding:40px; color:var(--muted); font-size:0.9rem;}
+  .admin-clear-btn{background:transparent; border:1px solid var(--line); color:var(--muted); font-family:'Space Mono',monospace; font-size:0.72rem; padding:7px 14px; border-radius:5px; cursor:pointer; float:right; margin-bottom:12px;}
+  .admin-clear-btn:hover{color:var(--burnt); border-color:var(--burnt);}
+
+  /* ADMIN TABS */
+  .admin-tabs{display:flex; gap:4px; padding:0 28px; border-bottom:1px solid var(--line); background:var(--bg-panel); margin-top:-1px;}
+  .admin-tab{
+    font-family:'Space Mono',monospace; font-size:0.75rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:1px;
+    padding:14px 20px; border:none; background:transparent;
+    color:var(--muted); cursor:pointer; border-bottom:2px solid transparent;
+    transition:color .15s, border-color .15s; margin-bottom:-1px;
+  }
+  .admin-tab:hover{color:var(--cream);}
+  .admin-tab.active{color:var(--gold); border-bottom-color:var(--gold);}
+  .admin-tab-pane{display:none;}
+  .admin-tab-pane.active{display:block;}
+
+  /* BEATS MANAGEMENT */
+  .beats-mgmt-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:10px;}
+  .add-beat-btn{
+    background:var(--gold); color:var(--bg-deep); border:none;
+    font-family:'Space Mono',monospace; font-weight:700; font-size:0.78rem;
+    padding:10px 18px; border-radius:6px; cursor:pointer; text-transform:uppercase; letter-spacing:1px;
+  }
+  .add-beat-btn:hover{filter:brightness(1.08);}
+  .save-beats-btn{
+    width:100%; background:var(--burnt); color:var(--cream); border:none;
+    font-family:'Space Mono',monospace; font-weight:700; font-size:0.85rem;
+    padding:14px; border-radius:6px; cursor:pointer; text-transform:uppercase; letter-spacing:1px;
+    margin-top:20px;
+  }
+  .save-beats-btn:hover{filter:brightness(1.08);}
+  .beat-card{
+    background:var(--bg-deep); border:1px solid var(--line);
+    border-radius:var(--radius); padding:18px; margin-bottom:14px;
+  }
+  .beat-card-head{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+  .beat-num{font-family:'Space Mono',monospace; font-size:0.75rem; color:var(--burnt); min-width:28px;}
+  .beat-field{margin-bottom:12px;}
+  .beat-field label{display:block; font-family:'Space Mono',monospace; font-size:0.65rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:5px;}
+  .beat-field input{
+    width:100%; background:var(--bg-panel); border:1px solid var(--line);
+    color:var(--cream); padding:9px 11px; border-radius:5px;
+    font-family:'Work Sans',sans-serif; font-size:0.88rem;
+  }
+  .beat-field input:focus{outline:1px solid var(--gold); border-color:var(--gold);}
+  .beat-grid{display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px;}
+  @media(max-width:600px){.beat-grid{grid-template-columns:1fr 1fr;}}
+  .beat-card-foot{display:flex; justify-content:flex-end; margin-top:6px;}
+  .del-beat-btn{
+    background:transparent; border:1px solid var(--line); color:var(--muted);
+    font-family:'Space Mono',monospace; font-size:0.7rem; padding:7px 14px;
+    border-radius:5px; cursor:pointer; text-transform:uppercase;
+  }
+  .del-beat-btn:hover{border-color:var(--burnt); color:var(--burnt);}
+  .audio-url-hint{font-size:0.72rem; color:var(--muted); margin-top:5px; line-height:1.4;}
+
+  /* AUDIO UPLOAD */
+  .upload-zone{
+    border:2px dashed var(--line); border-radius:8px; padding:20px 16px;
+    text-align:center; cursor:pointer; transition:border-color .15s, background .15s;
+    position:relative; overflow:hidden;
+  }
+  .upload-zone:hover{ border-color:var(--gold); background:rgba(200,155,60,0.04); }
+  .upload-zone.has-audio{ border-color:#25d366; border-style:solid; background:rgba(37,211,102,0.05); }
+  .upload-zone.uploading{ border-color:var(--gold); border-style:solid; }
+  .upload-zone input[type=file]{ position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+  .upload-icon{ font-size:1.6rem; margin-bottom:8px; display:block; pointer-events:none; }
+  .upload-label{ font-family:'Space Mono',monospace; font-size:0.75rem; color:var(--muted); pointer-events:none; }
+  .upload-label strong{ color:var(--cream); }
+  .audio-info{
+    display:flex; align-items:center; gap:10px; margin-top:10px;
+    background:rgba(37,211,102,0.08); border:1px solid rgba(37,211,102,0.2);
+    border-radius:6px; padding:10px 12px; display:none;
+  }
+  .audio-info.show{ display:flex; }
+  .audio-info-name{ font-size:0.82rem; font-weight:600; flex:1; }
+  .audio-info-size{ font-family:'Space Mono',monospace; font-size:0.72rem; color:var(--muted); white-space:nowrap; }
+  .audio-remove-btn{
+    background:none; border:none; color:var(--muted); cursor:pointer;
+    font-size:0.75rem; padding:2px 6px; border-radius:4px;
+    transition:color .15s;
+  }
+  .audio-remove-btn:hover{ color:var(--burnt); }
+  .progress-bar{
+    height:3px; background:var(--line); border-radius:2px; margin-top:8px; overflow:hidden; display:none;
+  }
+  .progress-bar.show{ display:block; }
+  .progress-fill{ height:100%; background:var(--gold); width:0%; transition:width .3s ease; border-radius:2px; }
+  .device-note{
+    background:rgba(200,155,60,0.08); border:1px solid rgba(200,155,60,0.2);
+    border-radius:8px; padding:14px 16px; margin-bottom:20px;
+    font-size:0.82rem; color:var(--muted); line-height:1.6;
+  }
+  .device-note strong{ color:var(--gold); }
+
+  @media(max-width:600px){
+    table.orders th:nth-child(3), table.orders td:nth-child(3),
+    table.orders th:nth-child(4), table.orders td:nth-child(4){display:none;}
+  }
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--gold); color:var(--bg-deep); font-family:'Space Mono', monospace;
+    font-weight:700; font-size:0.8rem; padding:12px 20px; border-radius:6px;
+    opacity:0; pointer-events:none; transition:all .25s ease; z-index:80;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  /* ---------- WHATSAPP CHAT BUBBLE ---------- */
+  .wa-bubble{
+    position:fixed; bottom:28px; right:24px; z-index:55;
+    display:flex; flex-direction:column; align-items:flex-end; gap:10px;
+  }
+  .wa-popup{
+    background:#1f1922; border:1px solid var(--line); border-radius:14px 14px 0 14px;
+    padding:16px 18px; max-width:260px; box-shadow:0 8px 28px rgba(0,0,0,0.5);
+    opacity:0; transform:translateY(10px) scale(0.96);
+    pointer-events:none; transition:all .22s ease;
+  }
+  .wa-popup.show{opacity:1; transform:translateY(0) scale(1); pointer-events:auto;}
+  .wa-popup-head{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+  .wa-avatar{
+    width:38px; height:38px; border-radius:50%;
+    background:linear-gradient(135deg, var(--burnt), var(--gold));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Anton', sans-serif; font-size:1rem; color:var(--bg-deep);
+    flex-shrink:0;
+  }
+  .wa-name{font-weight:700; font-size:0.88rem;}
+  .wa-status{font-size:0.72rem; color:#25d366; font-family:'Space Mono', monospace;}
+  .wa-msg{font-size:0.85rem; color:var(--muted); line-height:1.55; margin-bottom:14px;}
+  .wa-quick-btns{display:flex; flex-direction:column; gap:7px;}
+  .wa-quick-btn{
+    background:transparent; border:1px solid var(--line); color:var(--cream);
+    font-family:'Work Sans', sans-serif; font-size:0.82rem; font-weight:600;
+    padding:9px 14px; border-radius:7px; cursor:pointer; text-align:left;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .wa-quick-btn:hover{border-color:#25d366; background:rgba(37,211,102,0.08); color:#25d366;}
+  .wa-trigger{
+    width:56px; height:56px; border-radius:50%;
+    background:#25d366; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 18px rgba(37,211,102,0.4);
+    transition:transform .15s ease, box-shadow .15s ease;
+    position:relative;
+  }
+  .wa-trigger:hover{transform:scale(1.08); box-shadow:0 6px 24px rgba(37,211,102,0.55);}
+  .wa-trigger svg{width:30px; height:30px; fill:#fff;}
+  .wa-badge{
+    position:absolute; top:-3px; right:-3px;
+    width:16px; height:16px; border-radius:50%;
+    background:var(--burnt); font-size:0.62rem; font-weight:700;
+    font-family:'Space Mono', monospace; color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    animation:badgepop .3s ease .6s both;
+  }
+  @keyframes badgepop{from{transform:scale(0);}to{transform:scale(1);}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand" id="brandLogo" style="cursor:default;user-select:none;" title="">
+      <svg viewBox="0 0 520 130" height="38" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="nbg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e4c46a"/>
+            <stop offset="100%" stop-color="#c89b3c"/>
+          </linearGradient>
+          <linearGradient id="nag" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f07040"/>
+            <stop offset="100%" stop-color="#e4572e"/>
+          </linearGradient>
+        </defs>
+        <!-- Mini badge scaled to fit height -->
+        <g transform="scale(0.32) translate(0,-2)">
+          <polygon points="76,25 324,25 375,76 375,324 324,375 76,375 25,324 25,76" fill="#15111a"/>
+          <polygon points="76,25 324,25 375,76 375,324 324,375 76,375 25,324 25,76" fill="none" stroke="#c89b3c" stroke-width="3" opacity="0.9"/>
+          <rect x="100" y="155" width="34" height="90"  rx="6" fill="url(#nag)"/>
+          <rect x="144" y="110" width="34" height="135" rx="6" fill="url(#nbg)"/>
+          <rect x="188" y="70"  width="34" height="175" rx="6" fill="url(#nbg)"/>
+          <rect x="232" y="110" width="34" height="135" rx="6" fill="url(#nbg)"/>
+          <rect x="276" y="155" width="34" height="90"  rx="6" fill="url(#nag)"/>
+          <text x="200" y="340" font-family="Anton, sans-serif" font-size="70" fill="#c89b3c" text-anchor="middle" letter-spacing="4">YB</text>
+        </g>
+        <!-- Divider -->
+        <line x1="138" y1="16" x2="138" y2="114" stroke="#2a2230" stroke-width="1.5"/>
+        <!-- YANKEE -->
+        <text x="156" y="72" font-family="Anton, sans-serif" font-size="52" fill="#f1e9dc" letter-spacing="1">YANKEE</text>
+        <!-- BEATS -->
+        <text x="158" y="108" font-family="Space Mono, monospace" font-size="19" fill="#c89b3c" letter-spacing="9">BEATS</text>
+      </svg>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a href="#catalog">Catalog</a>
+      <a href="#licenses">Licenses</a>
+      <a href="#how">How it works</a>
+    </div>
+    <button class="cart-btn" id="cartOpenBtn">CART <span class="cart-count" id="cartCount">0</span></button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Kampala · Drill beats for hire</div>
+    <h1 class="headline">FRESH LOOPS. <span class="accent">NO GATEKEEPING.</span></h1>
+    <p class="hero-sub">Hard-hitting drill instrumentals built for artists who don't play. Preview in full, pick a license, and you're recording within the hour.</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="document.getElementById('catalog').scrollIntoView()">Browse the catalog</button>
+      <button class="btn-ghost" onclick="document.getElementById('licenses').scrollIntoView()">See license prices</button>
+    </div>
+    <div class="live-strip" id="liveStrip"></div>
+    <div class="live-label">// currently playing preview shows here</div>
+  </div>
+</header>
+
+<section class="section" id="catalog">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-title">Catalog</div>
+      <div class="section-note">8 beats · tap play to preview</div>
+    </div>
+
+    <div class="session">
+      <div class="session-header-row">
+        <div></div>
+        <div>Track</div>
+        <div>BPM</div>
+        <div>Key</div>
+        <div>Length</div>
+        <div>Waveform</div>
+        <div>License</div>
+      </div>
+      <div id="trackList"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="licenses">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-title">Licenses</div>
+      <div class="section-note">Pick per track at checkout</div>
+    </div>
+    <div class="licenses">
+      <div class="license-card">
+        <div class="license-name">MP3 Lease</div>
+        <div class="license-price">UGX 60,000</div>
+        <ul class="license-list">
+          <li>Untagged MP3 file</li>
+          <li>Up to 10,000 streams</li>
+          <li>1 music video</li>
+          <li>Credit required</li>
+        </ul>
+      </div>
+      <div class="license-card featured">
+        <div class="license-name">WAV Lease</div>
+        <div class="license-price">UGX 150,000</div>
+        <ul class="license-list">
+          <li>Untagged WAV + MP3</li>
+          <li>Up to 100,000 streams</li>
+          <li>Unlimited music videos</li>
+          <li>Credit required</li>
+        </ul>
+      </div>
+      <div class="license-card">
+        <div class="license-name">Exclusive</div>
+        <div class="license-price">UGX 600,000</div>
+        <ul class="license-list">
+          <li>Full trackout stems</li>
+          <li>Unlimited use, no cap</li>
+          <li>Beat removed from store</li>
+          <li>No credit required</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-title">How it works</div>
+      <div class="section-note">Mobile money, no middlemen</div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">Pick your beats</div>
+        <div class="step-body">Preview full drill tracks, add the ones you want, choose a license for each.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">Pay by mobile money</div>
+        <div class="step-body">Send the total via Airtel Money to 0753 864 663 (Nsereko Isaac), then paste your transaction ID from the SMS.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">Get your files on WhatsApp</div>
+        <div class="step-body">Your order opens a WhatsApp message — files are sent straight to your chat once payment's confirmed.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-note">© 2026 Yankee Beats · Kampala, Uganda</div>
+    <div class="foot-links">
+      <a href="#catalog">Catalog</a>
+      <a href="#licenses">Licenses</a>
+      <a href="#how">How it works</a>
+    </div>
+  </div>
+</footer>
+
+<!-- CART DRAWER -->
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="drawer-title">Your cart</div>
+    <button class="close-btn" id="drawerClose">&times;</button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot">
+    <div class="cart-total"><span>Total</span><span id="cartTotal">UGX 0</span></div>
+    <button class="checkout-btn" id="checkoutBtn" disabled>Checkout</button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>Complete your order</h3>
+    <p class="sub">Send payment first, then fill in your details below.</p>
+
+    <!-- PAYMENT INSTRUCTION BOX -->
+    <div id="paymentBox" style="background:var(--bg-deep);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:18px;">
+      <div style="font-family:'Space Mono',monospace;font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">Send payment to</div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--burnt),var(--gold));display:flex;align-items:center;justify-content:center;font-family:'Anton',sans-serif;font-size:1rem;color:var(--bg-deep);flex-shrink:0;">N</div>
+        <div>
+          <div style="font-weight:700;font-size:1rem;" id="payName">Nsereko Isaac</div>
+          <div style="font-family:'Space Mono',monospace;font-size:0.85rem;color:var(--gold);" id="payNumber">0753 864 663</div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:2px;" id="payNetwork">Airtel Money</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:0.8rem;color:var(--muted);line-height:1.5;">
+        ✅ When you send, Airtel will show you the name <strong style="color:var(--cream);">Nsereko Isaac</strong> — that confirms you're sending to the right account. After payment, copy the <strong style="color:var(--cream);">transaction ID</strong> from your SMS and paste it below.
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="custName">Your name</label>
+      <input type="text" id="custName" placeholder="Full name">
+    </div>
+    <div class="field">
+      <label for="custPhone">Your phone number</label>
+      <input type="tel" id="custPhone" placeholder="e.g. 0700 000 000">
+    </div>
+    <div class="field">
+      <label for="network">Mobile money network</label>
+      <select id="network">
+        <option value="Airtel Money">Airtel Money — 0753 864 663</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="txnId">Transaction ID from your SMS</label>
+      <input type="text" id="txnId" placeholder="e.g. CI250710.1234.A12345">
+    </div>
+    <div class="modal-total" id="modalTotal">Total: UGX 0</div>
+    <button class="send-btn" id="sendOrderBtn">Send order on WhatsApp</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="admin-screen" id="adminScreen">
+
+  <!-- LOGIN -->
+  <div class="admin-login" id="adminLogin">
+    <div class="admin-login-box">
+      <div class="lock">🔐</div>
+      <h2>Admin Access</h2>
+      <p>Yankee Beats · Owner only</p>
+      <input class="admin-pw-input" type="password" id="adminPwInput" placeholder="••••••••••" autocomplete="off">
+      <button class="admin-login-btn" id="adminLoginBtn">Enter</button>
+      <div class="admin-err" id="adminErr"></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="admin-dash" id="adminDash">
+    <div class="admin-nav">
+      <div class="admin-nav-title">Dashboard <span class="admin-badge">ADMIN</span></div>
+      <button class="admin-logout" id="adminLogout">Log out</button>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-tab="overview">Overview</button>
+      <button class="admin-tab" data-tab="beats">Beats</button>
+    </div>
+    <div class="admin-body">
+
+      <!-- TAB: OVERVIEW -->
+      <div class="admin-tab-pane active" id="tab-overview">
+        <div class="admin-stats" id="adminStats"></div>
+        <div class="chart-box">
+          <div class="admin-section-title" style="margin-bottom:20px;">Revenue — last 7 days</div>
+          <canvas id="salesChart"></canvas>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <div class="admin-section-title" style="margin-bottom:0;">Orders</div>
+          <button class="admin-clear-btn" id="clearOrdersBtn">Clear all</button>
+        </div>
+        <div class="orders-table-wrap">
+          <table class="orders">
+            <thead>
+              <tr>
+                <th>Customer</th><th>Beats</th><th>Txn ID</th><th>Date</th><th>Total</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB: BEATS -->
+      <div class="admin-tab-pane" id="tab-beats">
+        <div class="device-note">
+          <strong>📱 How this works:</strong> Upload MP3s from your phone/computer — they're saved in this browser and play instantly on your device. Customers on other phones stream from your Netlify site, so also add the same MP3 files to your Netlify folder when you're ready to go live.
+        </div>
+        <div class="beats-mgmt-head">
+          <div class="admin-section-title" style="margin-bottom:0;">Manage Beats</div>
+          <button class="add-beat-btn" id="addBeatBtn">+ Add Beat</button>
+        </div>
+        <div id="beatCards"></div>
+        <button class="save-beats-btn" id="saveBeatsBtn">💾 Save &amp; Update Catalog</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- WHATSAPP CHAT BUBBLE -->
+<div class="wa-bubble" id="waBubble">
+  <div class="wa-popup" id="waPopup">
+    <div class="wa-popup-head">
+      <div class="wa-avatar">YB</div>
+      <div>
+        <div class="wa-name">Yankee Beats</div>
+        <div class="wa-status">● Online now</div>
+      </div>
+    </div>
+    <div class="wa-msg">Hey 👋 Got a question about a beat, or want a custom track? Hit a quick reply below or type your own message.</div>
+    <div class="wa-quick-btns">
+      <button class="wa-quick-btn" data-msg="Hey! I want to ask about licensing a beat 🎵">About licensing</button>
+      <button class="wa-quick-btn" data-msg="I'm interested in a custom beat. Can we talk? 🎧">Custom beat inquiry</button>
+      <button class="wa-quick-btn" data-msg="Hi, I have a general question about the store 👋">General question</button>
+    </div>
+  </div>
+  <button class="wa-trigger" id="waTrigger" aria-label="Chat on WhatsApp">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+    <div class="wa-badge">1</div>
+  </button>
+</div>
+
+<script>
+  // ---------- DEFAULT BEATS ----------
+  const defaultBeats = [
+    { id:1, name:"Night Shift",   tags:"Drill · dark 808s, sliding bass",      bpm:140, key:"C min",  length:"2:58", price:60000, audioSrc:"" },
+    { id:2, name:"Cold Streets",  tags:"Drill · eerie strings, heavy snares",  bpm:142, key:"F# min", length:"3:10", price:60000, audioSrc:"" },
+    { id:3, name:"No Feelings",   tags:"Drill · melodic piano, rolling hi-hats",bpm:138, key:"A min",  length:"2:44", price:60000, audioSrc:"" },
+    { id:4, name:"Pressure",      tags:"Drill · haunting chords, trap 808s",   bpm:144, key:"G min",  length:"3:22", price:60000, audioSrc:"" },
+    { id:5, name:"Ghost Mode",    tags:"Drill · ominous pads, stuttering hats",bpm:136, key:"D min",  length:"2:51", price:60000, audioSrc:"" },
+    { id:6, name:"Mamba",         tags:"Drill · aggressive stabs, hard kicks", bpm:145, key:"E min",  length:"3:05", price:60000, audioSrc:"" },
+    { id:7, name:"Reaper Season", tags:"Drill · cinematic strings, deep 808s", bpm:140, key:"B min",  length:"3:40", price:60000, audioSrc:"" },
+    { id:8, name:"Block Talk",    tags:"Drill · sample flip, knocking snares", bpm:139, key:"C# min", length:"3:00", price:60000, audioSrc:"" }
+  ];
+
+  function loadBeats(){
+    try { const s = localStorage.getItem('yb_beats'); return s ? JSON.parse(s) : JSON.parse(JSON.stringify(defaultBeats)); }
+    catch(e){ return JSON.parse(JSON.stringify(defaultBeats)); }
+  }
+
+  let beats = loadBeats();
+  const licensePrices = { "MP3 Lease": 60000, "WAV Lease": 150000, "Exclusive": 600000 };
+  let cart = [];
+  let currentAudio = null;
+  let currentPlayingId = null;
+  const fmt = n => "UGX " + n.toLocaleString("en-UG");
+
+  // ---------- INDEXEDDB AUDIO STORAGE ----------
+  let audioDB = null;
+  const audioObjectURLs = {}; // beatId → object URL (session only)
+
+  function openAudioDB(){
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('yb_audio_v1', 1);
+      req.onupgradeneeded = e => e.target.result.createObjectStore('audio');
+      req.onsuccess = e => { audioDB = e.target.result; resolve(); };
+      req.onerror = () => reject();
+    });
+  }
+
+  function storeAudioFile(beatId, file){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = async e => {
+        const buf = e.target.result;
+        const tx = audioDB.transaction('audio','readwrite');
+        tx.objectStore('audio').put({ buffer: buf, name: file.name, size: file.size, type: file.type }, String(beatId));
+        tx.oncomplete = () => {
+          // revoke old URL if any
+          if (audioObjectURLs[beatId]) URL.revokeObjectURL(audioObjectURLs[beatId]);
+          const blob = new Blob([buf], { type: file.type });
+          audioObjectURLs[beatId] = URL.createObjectURL(blob);
+          resolve({ name: file.name, size: file.size });
+        };
+        tx.onerror = reject;
+      };
+      reader.onerror = reject;
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  function getAudioMeta(beatId){
+    return new Promise(resolve => {
+      if (!audioDB) return resolve(null);
+      const tx = audioDB.transaction('audio','readonly');
+      const req = tx.objectStore('audio').get(String(beatId));
+      req.onsuccess = e => resolve(e.target.result ? { name: e.target.result.name, size: e.target.result.size } : null);
+      req.onerror = () => resolve(null);
+    });
+  }
+
+  function loadAllAudio(){
+    return new Promise(resolve => {
+      if (!audioDB) return resolve();
+      const tx = audioDB.transaction('audio','readonly');
+      const req = tx.objectStore('audio').openCursor();
+      req.onsuccess = e => {
+        const cursor = e.target.result;
+        if (!cursor) return resolve();
+        const id = Number(cursor.key);
+        const entry = cursor.value;
+        if (entry && entry.buffer){
+          if (audioObjectURLs[id]) URL.revokeObjectURL(audioObjectURLs[id]);
+          const blob = new Blob([entry.buffer], { type: entry.type || 'audio/mpeg' });
+          audioObjectURLs[id] = URL.createObjectURL(blob);
+          // update beat's audioSrc in memory
+          const beat = beats.find(b => b.id === id);
+          if (beat) beat.audioSrc = audioObjectURLs[id];
+        }
+        cursor.continue();
+      };
+      req.onerror = () => resolve();
+    });
+  }
+
+  function deleteAudioFile(beatId){
+    return new Promise(resolve => {
+      if (!audioDB) return resolve();
+      if (audioObjectURLs[beatId]) URL.revokeObjectURL(audioObjectURLs[beatId]);
+      delete audioObjectURLs[beatId];
+      const beat = beats.find(b => b.id === beatId);
+      if (beat) beat.audioSrc = '';
+      const tx = audioDB.transaction('audio','readwrite');
+      tx.objectStore('audio').delete(String(beatId));
+      tx.oncomplete = resolve;
+      tx.onerror = resolve;
+    });
+  }
+
+  function fmtBytes(bytes){ return bytes > 1048576 ? (bytes/1048576).toFixed(1)+' MB' : (bytes/1024).toFixed(0)+' KB'; }
+
+  // init DB then render
+  openAudioDB().then(() => loadAllAudio()).then(() => renderBeatList()).catch(() => renderBeatList());
+
+  // ---------- RENDER TRACK LIST (dynamic) ----------
+  function renderBeatList(){
+    stopPreview();
+    const trackList = document.getElementById('trackList');
+    trackList.innerHTML = '';
+    beats.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'track';
+      row.id = 'track-' + b.id;
+      row.innerHTML = `
+        <button class="play-btn" data-id="${b.id}" aria-label="Preview ${b.name}">▶</button>
+        <div>
+          <div class="track-name">${b.name}</div>
+          <div class="track-tags">${b.tags}</div>
+        </div>
+        <div class="track-meta">${b.bpm}</div>
+        <div class="track-meta muted">${b.key}</div>
+        <div class="track-meta muted">${b.length}</div>
+        <div class="mini-wave">${Array.from({length:14}).map(()=>'<span></span>').join('')}</div>
+        <select class="license-select" data-id="${b.id}" style="background:var(--bg-deep);border:1px solid var(--line);color:var(--cream);border-radius:5px;padding:8px;font-family:'Space Mono',monospace;font-size:0.72rem;">
+          <option value="MP3 Lease">MP3 — ${fmt(licensePrices["MP3 Lease"])}</option>
+          <option value="WAV Lease">WAV — ${fmt(licensePrices["WAV Lease"])}</option>
+          <option value="Exclusive">Exclusive — ${fmt(licensePrices["Exclusive"])}</option>
+        </select>
+      `;
+      const addBtn = document.createElement('button');
+      addBtn.className = 'add-btn'; addBtn.textContent = 'Add'; addBtn.dataset.id = b.id;
+      row.appendChild(addBtn);
+      trackList.appendChild(row);
+    });
+    attachTrackListeners();
+    document.querySelector('.section-note').textContent = beats.length + ' beats · tap play to preview';
+  }
+
+  // ---------- PLAY PREVIEW ----------
+  function attachTrackListeners(){
+    document.querySelectorAll('.play-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.id);
+        const beat = beats.find(b => b.id === id);
+        const row = document.getElementById('track-' + id);
+        if (currentPlayingId === id){ stopPreview(); return; }
+        stopPreview();
+        currentPlayingId = id;
+        btn.textContent = '❚❚'; btn.classList.add('playing');
+        row.classList.add('is-playing');
+        buildLiveStrip(beat.name);
+        if (beat.audioSrc){
+          currentAudio = new Audio(beat.audioSrc);
+          currentAudio.play().catch(()=>{});
+          currentAudio.addEventListener('ended', stopPreview);
+        } else {
+          currentAudio = { simulated:true, timeout: setTimeout(stopPreview, 15000) };
+        }
+      });
+    });
+
+    document.querySelectorAll('.add-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.id);
+        const beat = beats.find(b => b.id === id);
+        const select = document.querySelector(`.license-select[data-id="${id}"]`);
+        const license = select.value;
+        const price = licensePrices[license];
+        cart.push({ beatId:id, name:beat.name, license, price });
+        renderCart();
+        showToast(`${beat.name} added — ${license}`);
+        btn.classList.add('added'); btn.textContent = 'Added';
+        setTimeout(()=>{ btn.classList.remove('added'); btn.textContent = 'Add'; }, 1200);
+      });
+    });
+  }
+
+  function stopPreview(){
+    if (currentPlayingId !== null){
+      const prevBtn = document.querySelector(`.play-btn[data-id="${currentPlayingId}"]`);
+      const prevRow = document.getElementById('track-' + currentPlayingId);
+      if (prevBtn){ prevBtn.textContent = '▶'; prevBtn.classList.remove('playing'); }
+      if (prevRow){ prevRow.classList.remove('is-playing'); }
+    }
+    if (currentAudio){
+      if (currentAudio.simulated){ clearTimeout(currentAudio.timeout); }
+      else { currentAudio.pause(); }
+    }
+    currentAudio = null;
+    currentPlayingId = null;
+    document.getElementById('liveStrip').innerHTML = '';
+  }
+
+  function buildLiveStrip(name){
+    const strip = document.getElementById('liveStrip');
+    strip.innerHTML = Array.from({length:60}).map((_,i) =>
+      `<span style="height:${10 + Math.random()*50}px; animation-delay:${(i%8)*0.08}s;"></span>`
+    ).join('');
+    document.querySelector('.live-label').textContent = '// now previewing: ' + name;
+  }
+
+  function renderCart(){
+    const body = document.getElementById('cartBody');
+    const countEl = document.getElementById('cartCount');
+    const totalEl = document.getElementById('cartTotal');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+
+    countEl.textContent = cart.length;
+
+    if (cart.length === 0){
+      body.innerHTML = '<div class="empty-cart">Your cart is empty.<br>Preview a beat and hit Add.</div>';
+      checkoutBtn.disabled = true;
+    } else {
+      body.innerHTML = cart.map((item, i) => `
+        <div class="cart-item">
+          <div>
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-lic">${item.license}</div>
+            <button class="remove-item" data-index="${i}">Remove</button>
+          </div>
+          <div class="cart-item-price">${fmt(item.price)}</div>
+        </div>
+      `).join('');
+      checkoutBtn.disabled = false;
+
+      document.querySelectorAll('.remove-item').forEach(rbtn => {
+        rbtn.addEventListener('click', () => {
+          cart.splice(Number(rbtn.dataset.index), 1);
+          renderCart();
+        });
+      });
+    }
+
+    const total = cart.reduce((sum, i) => sum + i.price, 0);
+    totalEl.textContent = fmt(total);
+  }
+
+  // ---------- DRAWER ----------
+  const drawer = document.getElementById('drawer');
+  const overlay = document.getElementById('overlay');
+  document.getElementById('cartOpenBtn').addEventListener('click', () => {
+    drawer.classList.add('open'); overlay.classList.add('open');
+  });
+  document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', () => { closeDrawer(); closeModal(); });
+  function closeDrawer(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+
+  // ---------- CHECKOUT MODAL ----------
+  const modalOverlay = document.getElementById('modalOverlay');
+  document.getElementById('checkoutBtn').addEventListener('click', () => {
+    if (cart.length === 0) return;
+    const total = cart.reduce((sum, i) => sum + i.price, 0);
+    document.getElementById('modalTotal').textContent = 'Total: ' + fmt(total);
+    modalOverlay.classList.add('open');
+  });
+  function closeModal(){ modalOverlay.classList.remove('open'); }
+  modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+
+  // Update payment box when network changes
+  document.getElementById('network').addEventListener('change', function(){
+    document.getElementById('payNetwork').textContent = this.value;
+  });
+
+  document.getElementById('sendOrderBtn').addEventListener('click', () => {
+    const name = document.getElementById('custName').value.trim();
+    const phone = document.getElementById('custPhone').value.trim();
+    const network = document.getElementById('network').value;
+    const txnId = document.getElementById('txnId').value.trim();
+
+    if (!name || !phone || !txnId){
+      showToast('Fill in your name, phone, and transaction ID');
+      return;
+    }
+
+    const total = cart.reduce((sum, i) => sum + i.price, 0);
+    const lines = cart.map(i => `- ${i.name} (${i.license}) — ${fmt(i.price)}`).join('\n');
+    const message =
+`New beat order
+Name: ${name}
+Phone: ${phone}
+Network: ${network}
+Transaction ID: ${txnId}
+
+${lines}
+
+Total: ${fmt(total)}`;
+
+    const whatsappNumber = "256753864663";
+    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank');
+  });
+
+  // ---------- TOAST ----------
+  let toastTimeout;
+  function showToast(msg){
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(()=> toast.classList.remove('show'), 2200);
+  }
+
+  renderCart();
+
+  // ---------- SAVE ORDER ON CHECKOUT ----------
+  const _origSendOrder = document.getElementById('sendOrderBtn');
+  _origSendOrder.addEventListener('click', () => {
+    const name   = document.getElementById('custName').value.trim();
+    const phone  = document.getElementById('custPhone').value.trim();
+    const txnId  = document.getElementById('txnId').value.trim();
+    const network= document.getElementById('network').value;
+    if (!name || !phone || !txnId) return;
+    const total  = cart.reduce((s,i)=>s+i.price,0);
+    const orders = JSON.parse(localStorage.getItem('yb_orders')||'[]');
+    orders.unshift({
+      id: Date.now(),
+      date: new Date().toISOString(),
+      name, phone, network, txnId,
+      items: cart.map(i=>({name:i.name, license:i.license, price:i.price})),
+      total,
+      status:'pending'
+    });
+    localStorage.setItem('yb_orders', JSON.stringify(orders));
+  }, true); // capture so runs alongside existing listener
+
+  // ---------- ADMIN ----------
+  const ADMIN_PASS = 'Percentage';
+  let adminChart = null;
+
+  // Triple-click brand logo to open
+  let brandClicks = 0, brandTimer;
+  document.getElementById('brandLogo').addEventListener('click', ()=>{
+    brandClicks++;
+    clearTimeout(brandTimer);
+    if (brandClicks >= 3){
+      brandClicks = 0;
+      openAdminScreen();
+    } else {
+      brandTimer = setTimeout(()=>{ brandClicks=0; }, 600);
+    }
+  });
+
+  function openAdminScreen(){
+    document.getElementById('adminScreen').classList.add('open');
+    document.getElementById('adminLogin').style.display = 'flex';
+    document.getElementById('adminDash').classList.remove('show');
+    document.getElementById('adminPwInput').value = '';
+    document.getElementById('adminErr').textContent = '';
+    setTimeout(()=> document.getElementById('adminPwInput').focus(), 100);
+  }
+
+  document.getElementById('adminLoginBtn').addEventListener('click', checkAdminPw);
+  document.getElementById('adminPwInput').addEventListener('keydown', e=>{ if(e.key==='Enter') checkAdminPw(); });
+
+  function checkAdminPw(){
+    const val = document.getElementById('adminPwInput').value;
+    if (val === ADMIN_PASS){
+      document.getElementById('adminLogin').style.display = 'none';
+      document.getElementById('adminDash').classList.add('show');
+      renderDashboard();
+    } else {
+      document.getElementById('adminErr').textContent = 'Wrong password. Try again.';
+      document.getElementById('adminPwInput').value = '';
+      document.getElementById('adminPwInput').focus();
+    }
+  }
+
+  document.getElementById('adminLogout').addEventListener('click', ()=>{
+    document.getElementById('adminScreen').classList.remove('open');
+    if (adminChart){ adminChart.destroy(); adminChart = null; }
+    // reset tabs to overview
+    document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.admin-tab-pane').forEach(p=>p.classList.remove('active'));
+    document.querySelector('.admin-tab[data-tab="overview"]').classList.add('active');
+    document.getElementById('tab-overview').classList.add('active');
+  });
+
+  // ---------- ADMIN TABS ----------
+  document.querySelectorAll('.admin-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.admin-tab-pane').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+      if (tab.dataset.tab === 'beats') renderBeatCards();
+      if (tab.dataset.tab === 'overview') renderDashboard();
+    });
+  });
+
+  // ---------- BEATS MANAGEMENT ----------
+  function renderBeatCards(){
+    const container = document.getElementById('beatCards');
+    container.innerHTML = beats.map((b, i) => `
+      <div class="beat-card" data-beat-id="${b.id}">
+        <div class="beat-card-head">
+          <div class="beat-num">#${i+1}</div>
+          <div style="font-family:'Anton',sans-serif;font-size:1rem;letter-spacing:0.5px;">${b.name}</div>
+          ${audioObjectURLs[b.id] ? '<span style="font-family:Space Mono,monospace;font-size:0.65rem;color:#25d366;margin-left:auto;">● Audio ready</span>' : ''}
+        </div>
+        <div class="beat-field">
+          <label>Beat name</label>
+          <input type="text" class="bc-name" value="${b.name}" placeholder="e.g. Nile Nights">
+        </div>
+        <div class="beat-field">
+          <label>Genre / Tags</label>
+          <input type="text" class="bc-tags" value="${b.tags}" placeholder="e.g. Drill · dark 808s">
+        </div>
+        <div class="beat-grid">
+          <div class="beat-field">
+            <label>BPM</label>
+            <input type="number" class="bc-bpm" value="${b.bpm}" placeholder="120">
+          </div>
+          <div class="beat-field">
+            <label>Key</label>
+            <input type="text" class="bc-key" value="${b.key}" placeholder="A min">
+          </div>
+          <div class="beat-field">
+            <label>Length</label>
+            <input type="text" class="bc-length" value="${b.length}" placeholder="3:00">
+          </div>
+          <div class="beat-field">
+            <label>Price (UGX)</label>
+            <input type="number" class="bc-price" value="${b.price}" placeholder="60000">
+          </div>
+        </div>
+
+        <!-- AUDIO UPLOAD -->
+        <div class="beat-field">
+          <label>Audio file (MP3)</label>
+          <div class="upload-zone ${audioObjectURLs[b.id] ? 'has-audio' : ''}" id="zone-${b.id}">
+            <input type="file" class="bc-file" accept="audio/mp3,audio/mpeg,audio/*" data-id="${b.id}">
+            <span class="upload-icon">${audioObjectURLs[b.id] ? '🎵' : '📁'}</span>
+            <div class="upload-label">
+              ${audioObjectURLs[b.id]
+                ? '<strong>Audio uploaded</strong> — tap to replace'
+                : '<strong>Tap to upload</strong> MP3 from your files'}
+            </div>
+          </div>
+          <div class="progress-bar" id="prog-${b.id}"><div class="progress-fill" id="progfill-${b.id}"></div></div>
+          <div class="audio-info ${audioObjectURLs[b.id] ? 'show' : ''}" id="ainfo-${b.id}">
+            <span>🎵</span>
+            <span class="audio-info-name" id="aname-${b.id}">—</span>
+            <span class="audio-info-size" id="asize-${b.id}"></span>
+            <button class="audio-remove-btn" data-id="${b.id}">✕ Remove</button>
+          </div>
+        </div>
+
+        <div class="beat-card-foot">
+          <button class="del-beat-btn" data-id="${b.id}">🗑 Delete beat</button>
+        </div>
+      </div>
+    `).join('');
+
+    // Load existing audio meta into UI
+    beats.forEach(b => {
+      if (audioObjectURLs[b.id]){
+        getAudioMeta(b.id).then(meta => {
+          if (!meta) return;
+          const aname = document.getElementById('aname-' + b.id);
+          const asize = document.getElementById('asize-' + b.id);
+          if (aname) aname.textContent = meta.name;
+          if (asize) asize.textContent = fmtBytes(meta.size);
+        });
+      }
+    });
+
+    // File upload handlers
+    document.querySelectorAll('.bc-file').forEach(input => {
+      input.addEventListener('change', async () => {
+        const file = input.files[0];
+        if (!file) return;
+        const id = Number(input.dataset.id);
+        const zone = document.getElementById('zone-' + id);
+        const prog = document.getElementById('prog-' + id);
+        const fill = document.getElementById('progfill-' + id);
+        const ainfo = document.getElementById('ainfo-' + id);
+        const aname = document.getElementById('aname-' + id);
+        const asize = document.getElementById('asize-' + id);
+
+        // Show progress
+        zone.classList.add('uploading');
+        prog.classList.add('show');
+        fill.style.width = '30%';
+        setTimeout(() => fill.style.width = '70%', 200);
+
+        try {
+          const meta = await storeAudioFile(id, file);
+          fill.style.width = '100%';
+          setTimeout(() => {
+            prog.classList.remove('show');
+            fill.style.width = '0%';
+            zone.classList.remove('uploading');
+            zone.classList.add('has-audio');
+            zone.querySelector('.upload-icon').textContent = '🎵';
+            zone.querySelector('.upload-label').innerHTML = '<strong>Audio uploaded</strong> — tap to replace';
+            ainfo.classList.add('show');
+            aname.textContent = meta.name;
+            asize.textContent = fmtBytes(meta.size);
+            // update beat in memory
+            const beat = beats.find(b => b.id === id);
+            if (beat) beat.audioSrc = audioObjectURLs[id];
+            showToast('✅ ' + meta.name + ' uploaded!');
+          }, 300);
+        } catch(err){
+          prog.classList.remove('show');
+          zone.classList.remove('uploading');
+          showToast('Upload failed — try again');
+        }
+      });
+    });
+
+    // Remove audio handlers
+    document.querySelectorAll('.audio-remove-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = Number(btn.dataset.id);
+        await deleteAudioFile(id);
+        renderBeatList();
+        renderBeatCards();
+        showToast('Audio removed');
+      });
+    });
+
+    // Delete beat handlers
+    document.querySelectorAll('.del-beat-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Delete this beat? It will be removed from the catalog.')) return;
+        const id = Number(btn.dataset.id);
+        await deleteAudioFile(id);
+        beats = beats.filter(b => b.id !== id);
+        localStorage.setItem('yb_beats', JSON.stringify(beats));
+        renderBeatList();
+        renderBeatCards();
+        showToast('Beat deleted');
+      });
+    });
+  }
+
+  document.getElementById('addBeatBtn').addEventListener('click', () => {
+    const newId = Date.now();
+    beats.push({ id:newId, name:'New Beat', tags:'Genre · description', bpm:120, key:'C min', length:'3:00', price:60000, audioSrc:'' });
+    renderBeatCards();
+    setTimeout(() => document.querySelector('.beat-card:last-child').scrollIntoView({behavior:'smooth'}), 50);
+  });
+
+  document.getElementById('saveBeatsBtn').addEventListener('click', () => {
+    const cards = document.querySelectorAll('.beat-card');
+    const updated = [];
+    cards.forEach(card => {
+      updated.push({
+        id:      Number(card.dataset.beatId),
+        name:    card.querySelector('.bc-name').value.trim()   || 'Untitled',
+        tags:    card.querySelector('.bc-tags').value.trim()   || '',
+        bpm:     Number(card.querySelector('.bc-bpm').value)   || 120,
+        key:     card.querySelector('.bc-key').value.trim()    || '',
+        length:  card.querySelector('.bc-length').value.trim() || '0:00',
+        price:   Number(card.querySelector('.bc-price').value) || 60000,
+        audioSrc:card.querySelector('.bc-audio').value.trim()  || ''
+      });
+    });
+    beats = updated;
+    localStorage.setItem('yb_beats', JSON.stringify(beats));
+    renderBeatList();
+    renderBeatCards();
+    showToast('✅ Catalog updated!');
+  });
+
+  document.getElementById('clearOrdersBtn').addEventListener('click', ()=>{
+    if (confirm('Clear all orders? This cannot be undone.')){
+      localStorage.removeItem('yb_orders');
+      renderDashboard();
+    }
+  });
+
+  function renderDashboard(){
+    const orders = JSON.parse(localStorage.getItem('yb_orders')||'[]');
+
+    // STATS
+    const totalRev = orders.reduce((s,o)=>s+o.total,0);
+    const pending  = orders.filter(o=>o.status==='pending').length;
+    const delivered= orders.filter(o=>o.status==='delivered').length;
+    const beatCount= {};
+    orders.forEach(o=>o.items.forEach(i=>{ beatCount[i.name]=(beatCount[i.name]||0)+1; }));
+    const topBeat  = Object.entries(beatCount).sort((a,b)=>b[1]-a[1])[0];
+
+    document.getElementById('adminStats').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value gold">${fmt(totalRev)}</div>
+        <div class="stat-sub">All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-value">${orders.length}</div>
+        <div class="stat-sub">${pending} pending · ${delivered} delivered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Top Beat</div>
+        <div class="stat-value" style="font-size:1.1rem;margin-top:4px;">${topBeat ? topBeat[0] : '—'}</div>
+        <div class="stat-sub">${topBeat ? topBeat[1]+' sale'+(topBeat[1]>1?'s':'') : 'No sales yet'}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending Payout</div>
+        <div class="stat-value burnt">${fmt(orders.filter(o=>o.status==='pending').reduce((s,o)=>s+o.total,0))}</div>
+        <div class="stat-sub">Undelivered orders</div>
+      </div>
+    `;
+
+    // CHART — revenue per day last 7 days
+    const days=[], labels=[], data=[];
+    for(let d=6;d>=0;d--){
+      const dt=new Date(); dt.setDate(dt.getDate()-d);
+      const key=dt.toISOString().slice(0,10);
+      days.push(key);
+      labels.push(dt.toLocaleDateString('en-UG',{weekday:'short',day:'numeric'}));
+      data.push(orders.filter(o=>o.date.startsWith(key)).reduce((s,o)=>s+o.total,0));
+    }
+
+    if (adminChart){ adminChart.destroy(); adminChart=null; }
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    adminChart = new Chart(ctx,{
+      type:'line',
+      data:{
+        labels,
+        datasets:[{
+          label:'Revenue (UGX)',
+          data,
+          borderColor:'#c89b3c',
+          backgroundColor:'rgba(200,155,60,0.1)',
+          pointBackgroundColor:'#c89b3c',
+          pointBorderColor:'#15111a',
+          pointRadius:5,
+          borderWidth:2,
+          tension:0.4,
+          fill:true
+        }]
+      },
+      options:{
+        responsive:true,
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'UGX '+ctx.raw.toLocaleString('en-UG')}}},
+        scales:{
+          x:{grid:{color:'#3a2f3c'},ticks:{color:'#a79a8c',font:{family:'Space Mono',size:11}}},
+          y:{grid:{color:'#3a2f3c'},ticks:{color:'#a79a8c',font:{family:'Space Mono',size:11},callback:v=>'UGX '+v.toLocaleString('en-UG')},beginAtZero:true}
+        }
+      }
+    });
+
+    // ORDERS TABLE
+    const tbody = document.getElementById('ordersBody');
+    if (orders.length===0){
+      tbody.innerHTML = '<tr><td colspan="6" class="no-orders">No orders yet. They\'ll show here when customers check out.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = orders.map((o,idx)=>`
+      <tr>
+        <td>
+          <div style="font-weight:600;">${o.name}</div>
+          <div style="color:var(--muted);font-size:0.76rem;font-family:'Space Mono',monospace;">${o.phone} · ${o.network}</div>
+        </td>
+        <td>
+          ${o.items.map(i=>`<div style="font-size:0.82rem;">${i.name} <span style="color:var(--muted);font-size:0.74rem;">${i.license}</span></div>`).join('')}
+        </td>
+        <td style="font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--muted);">${o.txnId}</td>
+        <td style="font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--muted);">${new Date(o.date).toLocaleDateString('en-UG',{day:'numeric',month:'short',year:'numeric'})}</td>
+        <td class="order-total">${fmt(o.total)}</td>
+        <td>
+          <button class="status-badge ${o.status}" data-idx="${idx}">
+            ${o.status==='pending'?'⏳ Pending':'✓ Delivered'}
+          </button>
+        </td>
+      </tr>
+    `).join('');
+
+    document.querySelectorAll('.status-badge').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const idx=Number(btn.dataset.idx);
+        orders[idx].status = orders[idx].status==='pending'?'delivered':'pending';
+        localStorage.setItem('yb_orders',JSON.stringify(orders));
+        renderDashboard();
+      });
+    });
+  }
+
+  // ---------- WHATSAPP CHAT BUBBLE ----------
+  const whatsappNumber = "256753864663";
+  const waTrigger = document.getElementById('waTrigger');
+  const waPopup   = document.getElementById('waPopup');
+
+  // Auto-peek after 4 seconds to catch attention
+  setTimeout(() => waPopup.classList.add('show'), 4000);
+
+  waTrigger.addEventListener('click', () => {
+    waPopup.classList.toggle('show');
+  });
+
+  // Quick reply buttons — open WhatsApp with pre-filled message
+  document.querySelectorAll('.wa-quick-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const msg = btn.dataset.msg;
+      window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+  });
+
+  // Close popup if user clicks outside the bubble
+  document.addEventListener('click', (e) => {
+    const bubble = document.getElementById('waBubble');
+    if (!bubble.contains(e.target)) waPopup.classList.remove('show');
+  });
+</script>
+
+</body>
+</html>
